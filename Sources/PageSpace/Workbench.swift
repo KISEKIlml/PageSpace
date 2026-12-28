@@ -319,7 +319,7 @@ struct CropButtons: View {
       Button(s.review == nil ? "完成" : "应用") {
         if s.review == nil { s.finishCrop(true) } else { s.endReview(true) }
       }
-      .fontWeight(.semibold).buttonStyle(.borderedProminent)
+      .fontWeight(.semibold).buttonStyle(.borderedProminent).tint(Ink.action)
     }.fixedSize()
   }
 }

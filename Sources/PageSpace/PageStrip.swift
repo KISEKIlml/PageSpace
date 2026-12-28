@@ -174,7 +174,7 @@ struct Overview: View {
         Text("\(s.book.sheets.count*2-2) 页").font(.callout).foregroundStyle(Ink.sub)
         Spacer()
         Tool("plus", "添加空白跨页") { s.newSpread() }
-        Button("完成") { s.showOverview = false }.buttonStyle(.borderedProminent)
+        Button("完成") { s.showOverview = false }.buttonStyle(.borderedProminent).tint(Ink.action)
       }.padding(16)
       Divider()
       GeometryReader { g in

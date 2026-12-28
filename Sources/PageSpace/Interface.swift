@@ -279,7 +279,9 @@ struct PhotoThumbnail: View {
 struct PhotoTile: View {
   @ObservedObject var s: Studio
   let key: Key
-  var tileHeight: CGFloat = 112
+  static let standardHeight: CGFloat = 112
+  static func captionHeight(shelf: Bool) -> CGFloat { isTablet ? (shelf ? 28 : 32) : 24 }
+  var tileHeight = PhotoTile.standardHeight
   var shelf = false
   @State var hover = false
   @ViewBuilder private var artwork: some View {
@@ -290,6 +292,7 @@ struct PhotoTile: View {
       .overlay { PhotoPressSurface(s: s, key: key).id(key) }
       .accessibilityElement(children: .ignore)
       .accessibilityLabel(s.fileName(key) + " " + (s.choices[key]?.health.rawValue ?? ""))
+      .accessibilityValue(s.book.pages(key))
       .accessibilityAddTraits(.isButton)
       .accessibilityAction { s.openPhotoLook(key) }
       .accessibilityAction(named: "加入当前版面") { s.add(key) }
@@ -301,34 +304,44 @@ struct PhotoTile: View {
     let focused = s.selectedFrame?.key == key
     VStack(alignment: .leading, spacing: 0) {
       artwork
-        .overlay(alignment: .topLeading) {
-          if !usage.isEmpty {
-            Text(s.book.pages(key)).lineLimit(1).font(.system(size: 10, weight: .medium))
-              .monospacedDigit()
-              .padding(.horizontal, 5).padding(.vertical, 3).background(
-                .black.opacity(0.62), in: RoundedRectangle(cornerRadius: 4)
-              )
-              .foregroundStyle(.white).padding(4).allowsHitTesting(false)
-          }
-        }.overlay(alignment: .topTrailing) {
-          if hover || (health.warning && health != .download) || isTablet {
-            Menu {
-              #if os(iOS)
-                Button("加入当前版面", systemImage: "plus") { s.add(key) }
-                  .disabled(s.crop != nil)
-              #endif
-              PhotoActions(s: s, key: key)
-            } label: {
-              Image(
-                systemName: health.warning && health != .download
-                  ? "exclamationmark.circle.fill" : "ellipsis.circle.fill"
-              )
-              .symbolRenderingMode(.palette).foregroundStyle(
-                .white,
-                health.warning && health != .download ? Ink.warning : Color.black.opacity(0.65)
-              ).font(.system(size: 18))
-            }.fixedSize().menuIndicator(.hidden).padding(4)
-          }
+        .overlay(alignment: .top) {
+          // Reserve the actual menu width before fitting a potentially long
+          // list of page numbers. Keep the complete list in the photo menu.
+          HStack(alignment: .top, spacing: 3) {
+            if !usage.isEmpty {
+              let pages = s.book.pages(key)
+              ViewThatFits(in: .horizontal) {
+                Text(pages).fixedSize()
+                Text(
+                  "\(usage.reduce(0) { $0 + s.book.sheets[$1].frames.filter { $0.key == key }.count }) 处"
+                )
+                .lineLimit(1)
+              }
+              .font(.system(size: 10, weight: .medium)).monospacedDigit()
+              .padding(.horizontal, 5).padding(.vertical, 3)
+              .background(.black.opacity(0.62), in: RoundedRectangle(cornerRadius: 4))
+              .foregroundStyle(.white).allowsHitTesting(false)
+            }
+            Spacer(minLength: 0)
+            if hover || (health.warning && health != .download) || isTablet {
+              Menu {
+                #if os(iOS)
+                  Button("加入当前版面", systemImage: "plus") { s.add(key) }
+                    .disabled(s.crop != nil)
+                #endif
+                PhotoActions(s: s, key: key)
+              } label: {
+                Image(
+                  systemName: health.warning && health != .download
+                    ? "exclamationmark.circle.fill" : "ellipsis.circle.fill"
+                )
+                .symbolRenderingMode(.palette).foregroundStyle(
+                  .white,
+                  health.warning && health != .download ? Ink.warning : Color.black.opacity(0.65)
+                ).font(.system(size: 18))
+              }.fixedSize().menuIndicator(.hidden).accessibilityLabel("照片操作 " + s.fileName(key))
+            }
+          }.padding(4)
         }.overlay(
           RoundedRectangle(cornerRadius: 6).stroke(
             focused ? Ink.red : hover ? Ink.sub.opacity(0.6) : Ink.line,
@@ -359,7 +372,7 @@ struct PhotoTile: View {
           }
           Image(systemName: "eye").font(.system(size: isTablet ? 14 : 12, weight: .medium))
             .foregroundStyle(hover || focused ? Ink.red : Ink.fg)
-        }.frame(maxWidth: .infinity).frame(height: isTablet ? (shelf ? 28 : 32) : 24)
+        }.frame(maxWidth: .infinity).frame(height: Self.captionHeight(shelf: shelf))
           .foregroundStyle(focused ? Ink.red : Ink.sub).contentShape(Rectangle())
       }.buttonStyle(.plain)
         .accessibilityLabel("快速预览 " + s.fileName(key))
@@ -466,14 +479,21 @@ struct Library: View {
         }
         Spacer()
       } else {
+        // A lazy grid can revise its estimate by a row gap on the first
+        // refresh after scrolling. The two-column tiles have fixed heights.
+        let spacing: CGFloat = 14
+        let rowHeight = PhotoTile.standardHeight + PhotoTile.captionHeight(shelf: false) + spacing
+        let rows = (ids.count + 1) / 2
         ScrollView {
           LazyVGrid(
             columns: [
               GridItem(.flexible(minimum: 0), spacing: 10), GridItem(.flexible(minimum: 0)),
-            ], spacing: 14
+            ], spacing: spacing
           ) {
             ForEach(ids, id: \.self) { k in PhotoTile(s: s, key: k) }
-          }.padding(.horizontal, 14).padding(.bottom, 14)
+          }
+          .padding(.horizontal, 14)
+          .frame(height: CGFloat(rows) * rowHeight, alignment: .top)
         }
       }
       Divider()

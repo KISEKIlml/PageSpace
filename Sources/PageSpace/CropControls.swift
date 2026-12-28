@@ -145,7 +145,7 @@ private struct CropRatioPicker: View {
         input("宽", $width)
         Text("∶").foregroundStyle(Ink.sub)
         input("高", $height)
-        Button("应用") { apply(custom) }.buttonStyle(.borderedProminent)
+        Button("应用") { apply(custom) }.buttonStyle(.borderedProminent).tint(Ink.action)
           .disabled(!canApply).fixedSize()
       }
       if !width.isEmpty && !height.isEmpty && !canApply {

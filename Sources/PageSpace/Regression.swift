@@ -2,6 +2,7 @@
   import AppKit
   import Foundation
   import ImageIO
+  import SwiftUI
 
   extension Verification {
     static func regressions(_ root: URL) throws {
@@ -168,6 +169,95 @@
           .allSatisfy { !$0.hasPrefix(".") || !$0.hasSuffix(".pdf") },
         "failed export cleans up temporary PDF")
       try proofChanges(scratch)
+      try scrollingLibrary(scratch)
+    }
+
+    private static func scrollingLibrary(_ scratch: URL) throws {
+      let dir = scratch.appendingPathComponent("Library")
+      try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: false)
+      for index in 0..<165 {
+        let url = dir.appendingPathComponent(String(format: "Frame-%03d.jpg", index))
+        let landscape = index.isMultiple(of: 2)
+        try makeImage(
+          url, width: landscape ? 540 : 380, height: landscape ? 380 : 540,
+          red: 0.2 + CGFloat(index % 9) / 12)
+      }
+      let s = Studio()
+      s.transient = true
+      s.testing = true
+      s.book.original = dir.path
+      s.reconcile(Listing.scan(s.book))
+      let host = NSHostingView(rootView: Library(s: s).environment(\.colorScheme, .dark))
+      let frame = CGRect(x: 0, y: 0, width: 232, height: 820)
+      let window = NSWindow(
+        contentRect: frame, styleMask: [.titled, .closable],
+        backing: .buffered, defer: false)
+      window.isReleasedWhenClosed = false
+      window.title = "页间 · 素材栏测试"
+      window.appearance = NSAppearance(named: .darkAqua)
+      host.frame = frame
+      window.contentView = host
+      window.orderBack(nil)
+      defer { window.close() }
+
+      func refresh() {
+        RunLoop.main.run(until: Date().addingTimeInterval(0.025))
+        host.layoutSubtreeIfNeeded()
+        window.displayIfNeeded()
+      }
+      func wait(until ready: () -> Bool) -> Bool {
+        let deadline = Date().addingTimeInterval(6)
+        repeat {
+          refresh()
+          if ready() { return true }
+        } while Date() < deadline
+        return false
+      }
+      func findScroll(_ view: NSView) -> NSScrollView? {
+        if let scroll = view as? NSScrollView { return scroll }
+        for child in view.subviews {
+          if let scroll = findScroll(child) { return scroll }
+        }
+        return nil
+      }
+      guard wait(until: { (findScroll(host)?.documentView?.frame.height ?? 0) > 9000 }),
+        let scroll = findScroll(host), let document = scroll.documentView
+      else { throw Problem("未能加载可滚动的素材栏。") }
+      let clip = scroll.contentView
+      func move(_ offset: CGFloat) {
+        clip.scroll(to: CGPoint(x: 0, y: offset))
+        scroll.reflectScrolledClipView(clip)
+        refresh()
+      }
+      func loaded(_ key: Key) -> Bool {
+        guard let source = s.source(key) else { return false }
+        return s.pool.cached(source, book: s.book, large: false) != nil
+      }
+      move(2403)
+      let keys = Array(s.keys.dropFirst(32).prefix(10))
+      guard keys.count == 10 else { throw Problem("测试素材未完整加载。") }
+      try check(
+        clip.bounds.minY > 2400 && wait(until: { keys.allSatisfy(loaded) }),
+        "scrolling the real library loads the ten visible thumbnails")
+      let visible = clip.bounds
+      let extent = document.frame.size
+      let count = s.pool.decodeCount
+      var missing = false
+      var moved = false
+      for pass in 0..<60 {
+        s.pool.evictCachedImages()
+        s.objectWillChange.send()
+        if pass.isMultiple(of: 10) { s.reconcile(Listing.scan(s.book, last: s.listing)) }
+        refresh()
+        missing = missing || !keys.allSatisfy(loaded)
+        moved = moved || visible != clip.bounds || extent != document.frame.size
+      }
+      try check(!moved, "60 refreshes preserve the visible rectangle and full grid extent")
+      try check(
+        !missing && count == s.pool.decodeCount && count < s.keys.count,
+        "scrolling keeps visible photos decoded and distant photos lazy")
+      move(extent.height - clip.bounds.height)
+      try check(wait(until: { loaded("frame-164") }), "the final unpaired tile is reachable")
     }
 
     private static func proofChanges(_ root: URL) throws {

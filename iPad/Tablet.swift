@@ -130,7 +130,8 @@ struct PadWorkspace: View {
           if width > 655 {
             Menu {
               Button("样书 PDF", systemImage: "doc.richtext") { s.sharePDF() }
-              Button("可编辑工程", systemImage: "square.and.pencil") { s.shareProject() }
+              Button("完整工程副本", systemImage: "square.and.pencil") { s.shareProject() }
+              Button("无路径工程副本", systemImage: "doc") { s.exportPortableCopy() }
             } label: {
               HStack {
                 if s.exporting {
@@ -140,6 +141,7 @@ struct PadWorkspace: View {
                 }
                 if width > 970 { Text("导出").font(.system(size: 14, weight: .medium)) }
               }.foregroundStyle(.white).padding(.horizontal, 14).frame(height: 48)
+                .background(Ink.action, in: Capsule())
                 .glassSurface(Capsule(), interactive: true, prominent: true)
             }.disabled(s.exporting || s.review != nil)
           }

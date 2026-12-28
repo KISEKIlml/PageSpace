@@ -234,12 +234,13 @@ struct Inspector: View {
           control("上一处") { s.reviewAt(rev.index - 1) }.disabled(rev.index == 0)
           control("下一处") { s.reviewAt(rev.index + 1) }.disabled(rev.index + 1 >= rev.refs.count)
         }
-        Button("整本应用新版") { s.endReview(true) }.buttonStyle(.borderedProminent)
+        Button("整本应用新版") { s.endReview(true) }.buttonStyle(.borderedProminent).tint(Ink.action)
         Button("取消并保留当前版") { s.endReview(false) }
       } else {
         HStack {
           control(isTablet ? "取消" : "取消  Esc") { s.finishCrop(false) }
           Button(isTablet ? "完成" : "完成  ↩") { s.finishCrop(true) }.buttonStyle(.borderedProminent)
+            .tint(Ink.action)
         }
       }
     }

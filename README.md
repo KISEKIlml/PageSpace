@@ -63,7 +63,7 @@ swift test
 ./verify.sh
 ```
 
-验证会在新的临时目录生成四张图、`Sample.photobook` 和样书 PDF。可以在 Mac 版中打开该工程体验排版。生成素材全部来自 [SampleBook.swift](Sources/PageSpace/SampleBook.swift)，无需个人图库。调试版 iPad 可用启动参数 `--verify-layout` 载入同一套临时样书。
+验证会在新的临时目录生成四张图、`Sample.photobook` 和样书 PDF。可以在 Mac 版中打开该工程体验排版。生成素材全部来自 [SampleBook.swift](Sources/PageSpace/SampleBook.swift)，无需个人图库。调试版 iPad 可用启动参数 `--verify-layout` 载入同一套临时样书。控制台会输出测试目录。横屏、竖屏和窄屏布局截图、缩放检查结果及 PDF 会写到该目录，遇到空白截图时会报告失败。
 
 测试覆盖图框缩放和裁切、网格与吸附、画布缩放、缩略图缓存、换图和复查、撤销与重做、保存冲突、断链、工程移植、PDF 尺寸，以及深浅外观下的 PDF 渲染一致性。
 
