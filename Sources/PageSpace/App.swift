@@ -302,6 +302,7 @@ import SwiftUI
     item(file, "选择原片文件夹…", "", 4)
     item(file, "选择精修文件夹…", "", 5)
     item(file, "刷新图片", "r", 6)
+    item(file, "全书 DPI 检查…", "i", 24, true)
     item(file, "导出样书 PDF…", "e", 7)
     file.addItem(withTitle: "关闭", action: #selector(NSWindow.performClose(_:)), keyEquivalent: "w")
     let edit = menu("编辑")
@@ -345,7 +346,7 @@ import SwiftUI
     }
   }
   @MainActor @objc func action(_ item: NSMenuItem) {
-    guard s.photoLook == nil else { return }
+    guard s.photoLook == nil, !s.showDPI else { return }
     switch item.tag {
     case 0: s.newBook()
     case 1: s.openPanel()
@@ -375,6 +376,7 @@ import SwiftUI
     case 21: s.go(s.i - 1)
     case 22: s.go(s.i + 1)
     case 23: s.exportPortableCopy()
+    case 24: s.openDPI()
     case 30...32:
       let style = AppearanceMode.allCases[item.tag - 30]
       UserDefaults.standard.set(style.rawValue, forKey: AppearanceMode.key)

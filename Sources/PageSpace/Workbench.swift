@@ -542,6 +542,12 @@ struct Workbench: View {
             }
             Color.clear.allowsHitTesting(false)
               .anchorPreference(key: FitOpening.self, value: .bounds) { $0 }
+              .overlay(alignment: .bottomLeading) {
+                if plan.focus || (isTablet && plan.width < 1000) {
+                  DPIButton(s: s, overlay: true).padding(.bottom, 4)
+                    .allowsHitTesting(false)
+                }
+              }
             if plan.strip {
               PageStrip(
                 s: s,

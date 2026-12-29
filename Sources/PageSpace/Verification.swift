@@ -1153,12 +1153,20 @@
           && ProofPlan(s.book, catalog: s.listing, name: s.name).missing.count == 1
           && s.sheet.frames.count == 2,
         "offline links block export without losing layout")
+      let offline = ProofPlan(s.book, catalog: s.listing, name: s.name)
+      try check(
+        s.dpiReport.minimum == nil && offline.resolution.unchecked.count == 2
+          && offline.resolution.minimum == nil && offline.resolution.low.isEmpty,
+        "offline photos cannot pass a DPI check using saved dimensions")
       try makeImage(jpg, width: 900, height: 900)
       scan()
       scan()
       try check(
         status() == .edit && ProofPlan(s.book, catalog: s.listing, name: s.name).missing.isEmpty,
         "relink on return")
+      try check(
+        s.dpiReport.unchecked.isEmpty && s.dpiReport.entries.allSatisfy { $0.source?.width == 900 },
+        "returning files replace all unknown DPI readings")
       s.newSpread(copy: true)
       let id = s.sheet.id
       s.reorder(id, to: 1)

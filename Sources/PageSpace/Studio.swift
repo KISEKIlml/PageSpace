@@ -68,6 +68,16 @@ enum LibraryFilter: String, CaseIterable {
   var zoomBasis: CGSize?
   var returnView: (id: UUID, selection: Set<UUID>, scale: CGFloat, pan: CGPoint, basis: CGSize?)?
   @Published var showOverview = false
+  @Published var showDPI = false
+  @Published var targetDPI: Int = {
+    let saved = UserDefaults.standard.integer(forKey: "targetDPI")
+    return PrintDPI.targets.contains(saved) ? saved : PrintDPI.defaultTarget
+  }()
+  {
+    didSet {
+      if !testing && !transient { UserDefaults.standard.set(targetDPI, forKey: "targetDPI") }
+    }
+  }
   @Published var scale: CGFloat = 1 {
     didSet {
       if scale <= 1 {

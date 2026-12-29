@@ -62,6 +62,7 @@ struct PadWorkspace: View {
       Divider()
       Button("连接原片文件夹…", systemImage: "photo.on.rectangle") { s.chooseFolder(edit: false) }
       Button("连接精修文件夹…", systemImage: "wand.and.stars") { s.chooseFolder(edit: true) }
+      Button("全书 DPI 检查…", systemImage: "doc.text.magnifyingglass") { s.openDPI() }
       Button("检查文件更新", systemImage: "arrow.clockwise") { s.scan(show: true) }
       Button("精修更新记录", systemImage: "clock.arrow.circlepath") { updates = true }
       Menu("外观", systemImage: "circle.lefthalf.filled") { AppearanceOptions() }
@@ -124,11 +125,13 @@ struct PadWorkspace: View {
             if width >= 390 { FocusButton(s: s) }
           }.padding(3).glassSurface(Capsule())
           if width >= 655 { AppearanceMenu() }
+          if width >= 1000 { DPIButton(s: s) }
           Tool("play.fill", "翻阅") { s.togglePreview() }.frame(width: 48, height: 48).glassSurface(
             Circle(), interactive: true
           ).disabled(s.review != nil)
           if width > 655 {
             Menu {
+              Button("全书 DPI 检查", systemImage: "doc.text.magnifyingglass") { s.openDPI() }
               Button("样书 PDF", systemImage: "doc.richtext") { s.sharePDF() }
               Button("完整工程副本", systemImage: "square.and.pencil") { s.shareProject() }
               Button("无路径工程副本", systemImage: "doc") { s.exportPortableCopy() }
@@ -183,6 +186,7 @@ struct PadWorkspace: View {
       } catch { s.padError = error.localizedDescription }
     }
     .onChange(of: s.files) { _, value in if let value { menuFiles = value } }
+    .sheet(isPresented: $s.showDPI) { DPIReportView(s: s) }
     .sheet(item: $s.sharing) { file in FileShare(file: file) }
     .sheet(isPresented: $updates) {
       NavigationStack {
@@ -219,15 +223,18 @@ struct PadWorkspace: View {
       Text(s.padError ?? "")
     }
     .alert(
-      "部分图片尚待确认",
+      "样书导出检查",
       isPresented: Binding(
         get: { s.exportWarning != nil }, set: { if !$0 { s.exportWarning = nil } }),
       presenting: s.exportWarning
     ) { plan in
       Button("取消", role: .cancel) {}
-      Button("沿用当前版本") { s.shareProof(plan) }
+      if plan.resolution.exportWarning != nil {
+        Button("查看 DPI") { s.openDPI() }
+      }
+      Button("继续导出") { s.shareProof(plan) }
     } message: { plan in
-      Text(plan.warnings.joined(separator: "\n"))
+      Text(plan.confirmation ?? "")
     }
   }
 }

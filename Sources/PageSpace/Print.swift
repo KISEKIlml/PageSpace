@@ -10,26 +10,43 @@ struct ProofPlan {
   let name: String
   let missing: [String]
   let warnings: [String]
+  let resolution: DPIReport
 
-  init(_ snapshot: Book, catalog: Listing, name: String) {
+  var confirmation: String? {
+    var messages = [String]()
+    if let note = resolution.exportWarning { messages.append(note) }
+    if !warnings.isEmpty {
+      messages.append("以下照片有更新尚未确认，将沿用当前可读取的版本。\n" + warnings.joined(separator: "\n"))
+    }
+    return messages.isEmpty ? nil : messages.joined(separator: "\n\n")
+  }
+
+  init(_ snapshot: Book, catalog: Listing, name: String, targetDPI: Int = PrintDPI.defaultTarget) {
     var checked = snapshot
+    var sources = [Key: Source]()
     var missing = [String]()
     var warnings = [String]()
     for key in snapshot.keys.sorted() {
       let choice = catalog.resolve(key, snapshot.links[key] ?? Link())
       let file = choice.current?.stamp.base ?? catalog.files[key]?.first?.base ?? key
       let line = "\(file)   ·   \(snapshot.pages(key))"
-      guard let source = choice.current, source.stamp.matches(snapshot) else {
+      // A previously chosen edit may still be waiting for its second scan.
+      // Verify that exact file without promoting a new, unsettled replacement.
+      guard let stamp = choice.current?.stamp, stamp.matches(snapshot),
+        let source = catalog.decoded[stamp] ?? Source.probe(stamp, snapshot)
+      else {
         missing.append(line)
         continue
       }
       checked.links[key, default: Link()].current = source
+      sources[key] = source
       if choice.health.warning { warnings.append("\(line)   \(choice.health.rawValue)") }
     }
     self.book = checked
     self.name = name
     self.missing = missing
     self.warnings = warnings
+    self.resolution = DPIReport(book: checked, target: targetDPI) { sources[$0] }
   }
 }
 
@@ -95,7 +112,8 @@ enum Drawing {
         g.fill(r)
         g.clip(to: r)
         try autoreleasepool {
-          let ratio = min(300 / 25.4, 6000 / max(r.width, r.height))
+          let raster = ProofRaster(trim: r)
+          let ratio = raster.pixelsPerMM
           let w = Int((r.width * ratio).rounded())
           let h = Int((r.height * ratio).rounded())
           guard
@@ -113,7 +131,7 @@ enum Drawing {
             try autoreleasepool {
               guard let source = book.links[f.key]?.current else { throw Problem("缺少源文件。") }
               let rect = f.rendered(source.ratio)
-              let maxPixels = Int(ceil(min(12000, max(rect.width, rect.height) * ratio)))
+              let maxPixels = raster.imagePixels(for: rect)
               guard let image = source.raster(book, maxSide: maxPixels),
                 source.stamp.matches(book)
               else { throw Problem("\(book.title(i)) 的 \(f.key) 缺失或有变化，请重新检查。") }

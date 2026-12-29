@@ -192,7 +192,7 @@ extension Studio {
       guard let self else { return }
       if !plan.missing.isEmpty {
         self.padError = "源图尚不可用，请重新定位或等下载完成。\n" + plan.missing.joined(separator: "\n")
-      } else if !plan.warnings.isEmpty {
+      } else if plan.confirmation != nil {
         self.exportWarning = plan
       } else {
         self.shareProof(plan)

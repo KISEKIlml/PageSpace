@@ -178,8 +178,11 @@ extension Listing {
     let files = files[key] ?? []
     let originals = files.filter { !$0.edit }
     let edits = files.filter(\.edit)
-    let old = link.current
-    let ready = old.map { decoded[$0.stamp] != nil } ?? false
+    // While an edit is pending, a readable fallback can have fresher pixel
+    // dimensions than the project cache even if its identity hasn't changed.
+    let measured = link.current.flatMap { decoded[$0.stamp] }
+    let old = measured ?? link.current
+    let ready = measured != nil
     func keep(_ health: Health, _ candidate: Source? = nil) -> Choice {
       Choice(current: old, candidate: candidate, health: health, usable: ready)
     }

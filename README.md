@@ -4,7 +4,7 @@
 
 ![用生成的山景示例在页间编辑双页样书](Docs/Workspace.png)
 
-**1.6.5** · macOS 14+ · iPadOS 17+ · Swift 6、SwiftUI、AppKit、UIKit、Core Graphics、ImageIO
+**1.7.0** · macOS 14+ · iPadOS 17+ · Swift 6、SwiftUI、AppKit、UIKit、Core Graphics、ImageIO
 
 ## 排一本样书
 
@@ -12,9 +12,12 @@
 2. 双击缩略图添加，或拖到纸面上。封面、封底各占一个单页，内页按跨页排列。用整书总览调整顺序。
 3. 拖动圆形手柄缩放整个图框和照片。双击照片进入裁切，拖白色边缘改变取景范围。开本、出血线、安全区、中缝、网格和吸附都可调整。
 4. 连接精修目录。例如将原片 `Forest.HEIC` 的成图导出为 `Forest.jpg`。如果比例变化，先逐框复查。遇到重名时，可在照片菜单指定版本。
-5. 进入翻阅模式检查留白，最后导出样书 PDF。导出采用成品尺寸，封面和封底各一页，每个内跨页合成一页。**出血线和辅助线仅在编辑时显示，PDF 不含印刷出血。**
+5. 选中照片查看有效 DPI。拖动图框手柄或在框内放大时，检查器会实时更新读数，显示还能放大多少。点击顶部的 DPI 读数，或在 Mac 按 ⇧⌘I，查看全书中清晰度余量最小的照片。
+6. 进入翻阅模式检查留白，最后导出样书 PDF。导出采用成品尺寸，封面和封底各一页，每个内跨页合成一页。**出血线和辅助线仅在编辑时显示，PDF 不含印刷出血。**
 
-[操作指南](Docs/Guide.md) 介绍手势、快捷键、重新链接和工程分享。
+默认按 **300 DPI** 检查源图。目标值只影响提醒，样书 PDF 仍按最高约 300 DPI 输出。DPI 可以提示放大后像素是否够用，无法判断照片本身的对焦或噪点。
+
+[操作指南](Docs/Guide.md) 介绍 DPI 计算示例、手势、快捷键、重新链接和工程分享。
 
 ## 构建 Mac 版
 
@@ -65,7 +68,7 @@ swift test
 
 验证会在新的临时目录生成四张图、`Sample.photobook` 和样书 PDF。可以在 Mac 版中打开该工程体验排版。生成素材全部来自 [SampleBook.swift](Sources/PageSpace/SampleBook.swift)，无需个人图库。调试版 iPad 可用启动参数 `--verify-layout` 载入同一套临时样书。控制台会输出测试目录。横屏、竖屏和窄屏布局截图、缩放检查结果及 PDF 会写到该目录，遇到空白截图时会报告失败。
 
-测试覆盖图框缩放和裁切、网格与吸附、画布缩放、缩略图缓存、换图和复查、撤销与重做、保存冲突、断链、工程移植、PDF 尺寸，以及深浅外观下的 PDF 渲染一致性。
+测试覆盖有效 DPI、样书取样上限、图框缩放和裁切、网格与吸附、画布缩放、缩略图缓存、换图和复查、撤销与重做、保存冲突、断链、工程移植、PDF 尺寸，以及深浅外观下的 PDF 渲染一致性。
 
 ## 数据与隐私
 
@@ -82,5 +85,6 @@ swift test
 | [Studio.swift](Sources/PageSpace/Studio.swift)、[Actions.swift](Sources/PageSpace/Actions.swift) | 目录更新、编辑历史、保存和导出流程 |
 | [Photos.swift](Sources/PageSpace/Photos.swift)、[PhotoLook.swift](Sources/PageSpace/PhotoLook.swift) | 版本匹配、解码、缩略图与大图预览 |
 | [Board.swift](Sources/PageSpace/Board.swift)、[Workbench.swift](Sources/PageSpace/Workbench.swift) | 画布、拖放和自适应工作区 |
+| [PrintDPI.swift](Sources/PageSpace/PrintDPI.swift)、[DPIViews.swift](Sources/PageSpace/DPIViews.swift) | 纸面有效像素密度、逐框检查和缩放建议 |
 | [Print.swift](Sources/PageSpace/Print.swift) | 导出前检查与样书 PDF 渲染 |
 | [iPad](iPad) · [Tools](Tools) · [Tests](Tests) | 平板手势和文件管理、打包工具、单元测试 |

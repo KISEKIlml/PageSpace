@@ -23,9 +23,11 @@
 		87F9ED7535053E318D834FE5 /* Crop.swift in Sources */ = {isa = PBXBuildFile; fileRef = F88A9CA0D4FE30734C8978E5 /* Crop.swift */; };
 		986DAD20E03B93C6AEA3330B /* SampleBook.swift in Sources */ = {isa = PBXBuildFile; fileRef = 46ABDD7F77852934E684D792 /* SampleBook.swift */; };
 		A01915A83F86914B36D1FB6D /* Inspector.swift in Sources */ = {isa = PBXBuildFile; fileRef = 187176E8D445840E06B1250C /* Inspector.swift */; };
+		A4B43E7ACB02DAD1BD243768 /* PrintDPI.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6FADCBB656262D1D770DBB8B /* PrintDPI.swift */; };
 		A68306244635B2C031235826 /* Board.swift in Sources */ = {isa = PBXBuildFile; fileRef = E55942CA3913FE71EC994EFB /* Board.swift */; };
 		A94807E5BA33C496608D98B9 /* PageStrip.swift in Sources */ = {isa = PBXBuildFile; fileRef = E1ECE0285A7F2296C1E63DDD /* PageStrip.swift */; };
 		C466F90C3BA3BD68755A86B5 /* Actions.swift in Sources */ = {isa = PBXBuildFile; fileRef = B965DBFD861D52441EA76B49 /* Actions.swift */; };
+		C656D824874FE627791E4DA0 /* DPIViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3D710BF0A89B4DC8066427D2 /* DPIViews.swift */; };
 		D3930C1B2DC1E6AFC571B4E3 /* Print.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6E31C000597C6608C95C4F1E /* Print.swift */; };
 		DEB1794A2C69FCF1B0AFEADD /* PhotoLook.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7F170717D8CF34763B0A6200 /* PhotoLook.swift */; };
 		F921A49240DB5D6A26B2EF32 /* Touch.swift in Sources */ = {isa = PBXBuildFile; fileRef = 97416B2F1271BCE1F0F223F7 /* Touch.swift */; };
@@ -36,11 +38,13 @@
 		187176E8D445840E06B1250C /* Inspector.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Inspector.swift; sourceTree = "<group>"; };
 		2B18E83E51DD3CF4DEB2B005 /* Signing.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Signing.xcconfig; sourceTree = "<group>"; };
 		3655890DB9566D611870CB68 /* Resize.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Resize.swift; sourceTree = "<group>"; };
+		3D710BF0A89B4DC8066427D2 /* DPIViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DPIViews.swift; sourceTree = "<group>"; };
 		46ABDD7F77852934E684D792 /* SampleBook.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SampleBook.swift; sourceTree = "<group>"; };
 		47FE17ABF3FD0625B3FE6A70 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		4ABF74E5672BF00001FF455D /* Interface.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Interface.swift; sourceTree = "<group>"; };
 		6E31C000597C6608C95C4F1E /* Print.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Print.swift; sourceTree = "<group>"; };
 		6E91912EF0693F70DD9FFB04 /* YejianPad.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = YejianPad.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		6FADCBB656262D1D770DBB8B /* PrintDPI.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PrintDPI.swift; sourceTree = "<group>"; };
 		7F170717D8CF34763B0A6200 /* PhotoLook.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhotoLook.swift; sourceTree = "<group>"; };
 		863DEE114F4B1C77E5258C70 /* Studio.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Studio.swift; sourceTree = "<group>"; };
 		947BE1CEB6998A1826FD6766 /* Photos.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Photos.swift; sourceTree = "<group>"; };
@@ -88,6 +92,7 @@
 				E55942CA3913FE71EC994EFB /* Board.swift */,
 				F88A9CA0D4FE30734C8978E5 /* Crop.swift */,
 				0CCBC949C32A08381207DD8F /* CropControls.swift */,
+				3D710BF0A89B4DC8066427D2 /* DPIViews.swift */,
 				187176E8D445840E06B1250C /* Inspector.swift */,
 				4ABF74E5672BF00001FF455D /* Interface.swift */,
 				CF644A0BC49D16E91A253ADF /* Layout.swift */,
@@ -95,6 +100,7 @@
 				7F170717D8CF34763B0A6200 /* PhotoLook.swift */,
 				947BE1CEB6998A1826FD6766 /* Photos.swift */,
 				6E31C000597C6608C95C4F1E /* Print.swift */,
+				6FADCBB656262D1D770DBB8B /* PrintDPI.swift */,
 				3655890DB9566D611870CB68 /* Resize.swift */,
 				46ABDD7F77852934E684D792 /* SampleBook.swift */,
 				863DEE114F4B1C77E5258C70 /* Studio.swift */,
@@ -197,6 +203,7 @@
 				A68306244635B2C031235826 /* Board.swift in Sources */,
 				87F9ED7535053E318D834FE5 /* Crop.swift in Sources */,
 				16AA0E02D8AD038D361CA70D /* CropControls.swift in Sources */,
+				C656D824874FE627791E4DA0 /* DPIViews.swift in Sources */,
 				19B6FBD93ECA02C7AEDB72A3 /* Files.swift in Sources */,
 				A01915A83F86914B36D1FB6D /* Inspector.swift in Sources */,
 				29A495B5EC8709614CFCAA63 /* Interface.swift in Sources */,
@@ -207,6 +214,7 @@
 				3D8D4BC24833C15003431FF1 /* Photos.swift in Sources */,
 				5807B85C801C6A601E1E089D /* PreviewTest.swift in Sources */,
 				D3930C1B2DC1E6AFC571B4E3 /* Print.swift in Sources */,
+				A4B43E7ACB02DAD1BD243768 /* PrintDPI.swift in Sources */,
 				4A2342C0E7A2DDC40188C2E6 /* Resize.swift in Sources */,
 				986DAD20E03B93C6AEA3330B /* SampleBook.swift in Sources */,
 				6F2C2F0ED3C2EFEEC2B50E23 /* Studio.swift in Sources */,
@@ -282,14 +290,14 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 14;
+				CURRENT_PROJECT_VERSION = 15;
 				ENABLE_USER_SCRIPT_SANDBOXING = YES;
 				INFOPLIST_FILE = Tools/PadInfo.plist;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.6.5;
+				MARKETING_VERSION = 1.7.0;
 				PRODUCT_NAME = YejianPad;
 				SDKROOT = iphoneos;
 				SUPPORTS_MACCATALYST = NO;
@@ -307,14 +315,14 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 14;
+				CURRENT_PROJECT_VERSION = 15;
 				ENABLE_USER_SCRIPT_SANDBOXING = YES;
 				INFOPLIST_FILE = Tools/PadInfo.plist;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.6.5;
+				MARKETING_VERSION = 1.7.0;
 				PRODUCT_NAME = YejianPad;
 				SDKROOT = iphoneos;
 				SUPPORTS_MACCATALYST = NO;

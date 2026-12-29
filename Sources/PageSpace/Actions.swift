@@ -438,6 +438,7 @@ extension Studio {
     returnView = nil
     focusedEditing = false
     showOverview = false
+    showDPI = false
     search = ""
     filter = .all
     log = []
@@ -553,11 +554,12 @@ extension Studio {
     exporting = true
     let snapshot = book
     let title = name
+    let target = targetDPI
     let previous = listing
     let session = scanID
     scanQueue.async { [weak self] in
       let catalog = Listing.scan(snapshot, last: previous)
-      let plan = ProofPlan(snapshot, catalog: catalog, name: title)
+      let plan = ProofPlan(snapshot, catalog: catalog, name: title, targetDPI: target)
       DispatchQueue.main.async { [weak self] in
         guard let self else { return }
         self.exporting = false
@@ -573,17 +575,20 @@ extension Studio {
     }
     private func saveProof(_ plan: ProofPlan) {
       let missing = plan.missing
-      let warnings = plan.warnings
       if !missing.isEmpty {
         _ = alert("仍有图片无法读取", "请重新定位目录、等待同步或切回原片。\n\n" + missing.joined(separator: "\n"))
         return
       }
-      if !warnings.isEmpty
-        && !alert(
-          "有更新尚未确认", warnings.joined(separator: "\n") + "\n\n可用当前仍可读取的版本导出。", ok: "沿用当前版本",
-          cancel: true)
-      {
-        return
+      if let confirmation = plan.confirmation {
+        let prompt = NSAlert()
+        prompt.messageText = "样书导出检查"
+        prompt.informativeText = confirmation
+        prompt.addButton(withTitle: "继续导出")
+        if plan.resolution.exportWarning != nil { prompt.addButton(withTitle: "查看 DPI") }
+        prompt.addButton(withTitle: "取消").keyEquivalent = "\u{1b}"
+        let response = prompt.runModal()
+        if response == .alertSecondButtonReturn, plan.resolution.exportWarning != nil { openDPI() }
+        guard response == .alertFirstButtonReturn else { return }
       }
       let panel = NSSavePanel()
       panel.nameFieldStringValue = plan.name + ".pdf"

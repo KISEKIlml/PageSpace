@@ -233,6 +233,17 @@
         guard let source = s.source(key) else { return false }
         return s.pool.cached(source, book: s.book, large: false) != nil
       }
+      // AppKit can insert a non-overlay scrollbar after the first layout.
+      // Establish the viewport before moving to the test row.
+      var last = clip.bounds
+      var stable = 0
+      guard
+        wait(until: {
+          stable = clip.bounds == last && last.width == document.frame.width ? stable + 1 : 0
+          last = clip.bounds
+          return stable >= 8
+        })
+      else { throw Problem("素材栏布局未稳定。") }
       move(2403)
       let keys = Array(s.keys.dropFirst(32).prefix(10))
       guard keys.count == 10 else { throw Problem("测试素材未完整加载。") }
@@ -269,6 +280,18 @@
       s.transient = true
       s.book = book
       s.reconcile(Listing.scan(book))
+      s.targetDPI = 240
+      guard let rotated = s.dpiReport.entries.first(where: { $0.frame.key == "portrait" }) else {
+        throw Problem("Missing portrait DPI")
+      }
+      try check(
+        rotated.source?.width == 720 && rotated.source?.height == 960
+          && abs((rotated.dpi?.effective ?? 0) - 960 * 25.4 / 216) < 0.000001,
+        "portrait DPI uses the EXIF-oriented image and full bleed")
+      let original = s.dpiReport.entries.filter { $0.frame.key == "dusk" }
+      try check(
+        original.map(\.state) == [.low, .sufficient, .sufficient],
+        "three layouts of one photo receive independent DPI readings")
       let target = URL(fileURLWithPath: book.edited).appendingPathComponent("Dusk.jpg")
       try makeImage(target, width: 600, height: 450)
       func exportPlan() throws -> ProofPlan {
@@ -281,11 +304,25 @@
         guard let result else { throw Problem("No proof plan delivered") }
         return result
       }
+      var cached = book.links["dusk"]!
+      cached.current?.width = 9600
+      cached.current?.height = 7200
+      let pending = Listing.scan(book).resolve("dusk", cached)
+      try check(
+        pending.usable && pending.health == .pending && pending.current?.width == 960,
+        "a pending edit uses the measured original dimensions for live DPI")
       let first = try exportPlan()
       try check(
         first.warnings.count == 1 && first.missing.isEmpty
           && first.book.links["dusk"]?.current?.stamp.edit == false,
         "export refresh detects an unconfirmed edit and keeps the readable original")
+      let firstDusk = first.resolution.entries.filter { $0.frame.key == "dusk" }
+      try check(
+        firstDusk.map(\.dpi) == original.map(\.dpi) && first.resolution.low.count == 4
+          && first.confirmation?.contains("240 DPI") == true
+          && first.confirmation?.contains(first.warnings[0]) == true,
+        "DPI and pending-version warnings share a confirmation for the original pixels")
+      s.targetDPI = 300
       let next = try exportPlan()
       try check(
         next.warnings.isEmpty && next.book.links["dusk"]?.current?.stamp.edit == true,
@@ -293,6 +330,27 @@
       try check(
         first.book.links["dusk"]?.current?.stamp.edit == false,
         "a later scan cannot change the earlier export confirmation")
+      let edited = next.resolution.entries.filter { $0.frame.key == "dusk" }
+      try check(
+        edited.map(\.state) == [.low, .low, .low] && edited.allSatisfy { $0.source?.width == 600 }
+          && next.resolution.low.count == 6 && next.confirmation?.contains("300 DPI") == true
+          && next.resolution.entries.map(\.dpi) == s.dpiReport.entries.map(\.dpi),
+        "a smaller same-aspect edit updates every live and exported reading")
+      try check(
+        first.resolution.target == 240 && first.resolution.low.count == 4
+          && first.resolution.entries.filter { $0.frame.key == "dusk" }.map(\.dpi)
+            == original.map(\.dpi),
+        "later source or target changes leave the previous DPI snapshot intact")
+      // A saved edit can still be awaiting its second scan when export starts.
+      // Its stamp may be current even if cached dimensions in the project are not.
+      var stale = next.book
+      stale.links["dusk"]?.current?.width = 6000
+      stale.links["dusk"]?.current?.height = 4500
+      let early = ProofPlan(stale, catalog: Listing.scan(stale), name: "Early export")
+      try check(
+        early.missing.isEmpty && early.book.links["dusk"]?.current?.width == 600
+          && early.resolution.entries.map(\.dpi) == next.resolution.entries.map(\.dpi),
+        "early export checks real dimensions instead of trusting the project cache")
       let copy = next.book.portableCopy()
       var relinked = copy
       relinked.original = book.original
@@ -303,6 +361,9 @@
         resolved.missing.isEmpty && resolved.warnings.isEmpty
           && resolved.book.sheets == next.book.sheets && resolved.book.links == next.book.links,
         "portable project reconnects without changing crops or versions")
+      try check(
+        resolved.resolution.entries.map(\.dpi) == next.resolution.entries.map(\.dpi),
+        "reconnecting a portable copy recovers each effective DPI")
       let unused = URL(fileURLWithPath: book.original).appendingPathComponent("Unused.png")
       try makeImage(unused, width: 40, height: 50)
       let catalog = Listing.scan(s.book, stable: true)
@@ -318,6 +379,9 @@
       s.beginReview("dusk")
       try check(
         s.review != nil, "a changed aspect starts a review even when the file is overwritten")
+      try check(
+        s.selectedDPI?.source?.width == 200 && s.selectedDPI?.source?.height == 200,
+        "DPI follows the incoming image during aspect review")
       s.zoomCrop(1.9)
       try makeImage(target, width: 300, height: 300)
       s.endReview(true)

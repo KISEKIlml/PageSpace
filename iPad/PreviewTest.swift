@@ -30,6 +30,7 @@
       fixture.testing = true
       fixture.transient = true
       fixture.ready = true
+      fixture.targetDPI = 240
       fixture.book = studio.book
       fixture.reconcile(studio.listing)
       fixture.showLibrary = true
@@ -91,14 +92,22 @@
       guard let frame = fixture.sheet.frames.last else { throw Problem("示例缺少图框。") }
       host.overrideUserInterfaceStyle = .dark
       fixture.selected = [frame.id]
+      guard let initial = fixture.selectedDPI?.dpi, initial.meets(240),
+        fixture.dpiReport.low.count == 4
+      else { throw Problem("缩放前的 DPI 检查结果不符。") }
       fixture.showInspector = true
       try await render("lock.png", size: landscape)
       try await render("portrait.png", size: CGSize(width: 834, height: 1150))
       fixture.leadingPanel = .inspector
       try await render("portrait-inspector.png", size: CGSize(width: 834, height: 1150))
       fixture.startCrop()
+      fixture.zoomCrop(1.25)
+      guard fixture.selectedDPI?.state == .low, fixture.dpiReport.low.count == 5 else {
+        throw Problem("裁切放大未触发 DPI 提醒。")
+      }
       try await render("compact-crop.png", size: CGSize(width: 375, height: 760))
       fixture.finishCrop(false)
+      guard fixture.selectedDPI?.dpi == initial else { throw Problem("取消裁切后 DPI 未还原。") }
       let board = PaperView(fixture, nil)
       board.frame = CGRect(origin: .zero, size: landscape)
       board.start = Grip.points(frame.box)[5]
@@ -111,9 +120,12 @@
         resized.box.midY == frame.box.midY,
         resized.box.width * frame.box.height == resized.box.height * frame.box.width
       else { throw Problem("图框等比缩放检查失败。") }
+      guard let final = fixture.selectedDPI?.dpi, !final.meets(240),
+        abs(final.effective * resized.box.width / frame.box.width - initial.effective) < 1e-6
+      else { throw Problem("等比缩放后的 DPI 检查结果不符。") }
       try Drawing.pdf(fixture.book, to: dir.appendingPathComponent("proof.pdf"))
       let report =
-        "\(fixture.keys.count) files, \(fixture.choices.count) links, \(frame.box) -> \(resized.box), vertical center \(frame.box.midY) -> \(resized.box.midY)"
+        "\(fixture.keys.count) files, \(fixture.choices.count) links, \(frame.box) -> \(resized.box), vertical center \(frame.box.midY) -> \(resized.box.midY), DPI \(PrintDPI.decimal(initial.effective)) -> \(PrintDPI.decimal(final.effective))"
       try report.write(
         to: dir.appendingPathComponent("report.txt"), atomically: true, encoding: .utf8)
     }

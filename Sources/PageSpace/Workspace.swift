@@ -15,6 +15,7 @@ struct Workspace: View {
         }.padding(insets.padding).overCanvas(s)
       }
     }.frame(minWidth: 940, minHeight: 560).background { Desk() }.modifier(PhotoLookLayer(s: s))
+      .sheet(isPresented: $s.showDPI) { DPIReportView(s: s) }
       .modifier(AppearanceRoot())
       .onChange(of: s.scale > 1 || s.photoLook != nil, initial: true) { _, zoomed in
         // The photograph can extend under the transparent window title bar.

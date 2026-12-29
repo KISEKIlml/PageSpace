@@ -117,6 +117,7 @@ struct ActionLabel: View {
             Divider()
             Button("保存") { s.saveCommand() }
             Button("另存为…") { s.saveAs() }
+            Button("全书 DPI 检查…") { s.openDPI() }
             Button("导出无路径工程副本…") { s.exportPortableCopy() }
             if let path = s.path {
               Button("在访达中显示") { NSWorkspace.shared.activateFileViewerSelecting([path]) }
@@ -155,6 +156,7 @@ struct ActionLabel: View {
               ) { eventList }
             }.padding(3).glassSurface(Capsule()).disabled(s.review != nil)
             AppearanceMenu()
+            DPIButton(s: s)
             Button {
               s.togglePreview()
             } label: {

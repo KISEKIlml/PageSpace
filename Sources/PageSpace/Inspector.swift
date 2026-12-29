@@ -286,6 +286,18 @@ struct Inspector: View {
         }
         if s.review == nil { Tool("xmark", "收起检查器") { s.showInspector = false } }
       }.frame(height: PanelHeader.height)
+      if one, let item = s.selectedDPI {
+        if s.review == nil {
+          Button {
+            s.openDPI()
+          } label: {
+            DPIInspector(s: s, item: item)
+          }
+          .buttonStyle(.plain).accessibilityHint("查看全书 DPI 检查")
+        } else {
+          DPIInspector(s: s, item: item)
+        }
+      }
       if h == .review && s.review == nil { Button("检查精修图的裁切…") { s.beginReview(f.key) } }
       if h == .conflict {
         Text("同名文件有多份，请在上方菜单指定版本。").foregroundStyle(Ink.red).fixedSize(
